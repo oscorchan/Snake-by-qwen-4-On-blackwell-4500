@@ -46,11 +46,15 @@ environnement, état courant, décisions, pièges connus, et **la prochaine éta
   Correctifs post-commit non versionnés avant cette passation, désormais inclus :
   `flip()` avant `_ecrire_etat()`, plein écran via `get_desktop_sizes()`, champ
   `plein_ecran` dans le fichier d'état.
-- **E5 tests E2E Xvfb (parcours A–H)** : **EN COURS**.
-  - Parcours **A, C, D : PASSÉS** (run du 12/12, `SUMMARY 3/3`, exit 0).
-    Preuves : `evidence/e2e/E5_resultats.json`, `evidence/e2e/E5_journal.log`.
-  - Parcours **B, E, F, G, H : NON EXÉCUTÉS** (arrêt sur consigne utilisateur —
-    quotas de la machine épuisés ; H est long, ~20–40 min).
+- **E5 tests E2E Xvfb (parcours A–H)** : **7/8 — run complet du 12/12 (Fedora 44),
+  `SUMMARY 7/8`, exit 1**. A, B, C, D, E, F, G passés ; **H échoue après ses 2
+  tentatives autorisées** (règle utilisateur « 2 essais max/problème » épuisée —
+  ne pas relancer H sans accord explicite) ; note de repli consignée dans le JSON :
+  la détection de victoire reste prouvée par le test d'intégration à état préparé
+  (`tests/test_app_pygame.py::test_victoire_ete_prepare`, 55/55 tests OK),
+  explicitement distinguée d'une partie réellement jouée. Preuves :
+  `evidence/e2e/E5_resultats.json` (8 scénarios, un seul fichier),
+  `evidence/e2e/E5_journal.log` (non suivi par Git).
 - **E6 revue finale, perf, README final, dernier commit+push, rapport** : À FAIRE.
 
 ## Décisions clés (validées par l'utilisateur via `clarify`)
@@ -110,41 +114,52 @@ environnement, état courant, décisions, pièges connus, et **la prochaine éta
 
 ## ⚠ PROCHAINE ÉTAPE (à exécuter en premier par l'agent qui reprend)
 
-**Exécuter les parcours E2E restants B, E, F, G puis H, puis finaliser (E6).**
+> **⏸ MIS EN PAUSE le 12/12/2026 (2e suspension).** Run E2E complet A–H
+> exécuté sur Fedora 44 : **7/8 OK** (A, B, C, D, E, F, G) ; **H consigné
+> après 2 tentatives** (règle des 2 essais épuisée — ne pas relancer sans
+> accord explicite). Détail : `progress.md` sections E5 et PAUSE.
 
-1. S'assurer qu'aucun jeu parasite ne tourne et que Xvfb est actif :
+**Prochaine action (UNE SEULE) : commit + push de l'état E5**, puis E6 sur
+accord explicite.
+
+1. Committer et pousser (tout sur `main`, instruction utilisateur) :
    ```bash
-   cd /root/test/Snake-by-qwen-4-On-blackwell-4500
-   .venv/bin/python /tmp/kill_jeux.py        # si le script existe encore
-   pgrep -af "Xvfb :99" || (Xvfb :99 -screen 0 1024x900x24 -nolisten tcp &)
+   cd /home/oscar/benchmarks/Snake-by-qwen-4-On-blackwell-4500
+   git add e2e/run_e2e.py tests/test_app_pygame.py evidence/e2e/E5_resultats.json \
+           progress.md SUIVI.md context.md
+   git commit -m "E5: run E2E complet A–H (7/8) — correctifs harnais C/E/F/G + preuves + docs"
+   git push origin main
+   git rev-parse HEAD origin/main   # contrôle SHA local == distant
    ```
-2. Lancer les parcours restants (B et H sont lents ; H ≈ 20–40 min) :
-   ```bash
-   DISPLAY=:99 .venv/bin/python e2e/run_e2e.py --scenarios B,E,F,G
-   # puis, séparément (long) :
-   DISPLAY=:99 .venv/bin/python e2e/run_e2e.py --scenarios H
-   ```
-   Chaque run **réécrit** `evidence/e2e/E5_resultats.json` avec seulement les
-   scénarios sélectionnés → **fusionner** les résultats A/C/D (déjà obtenus) avec
-   B/E/F/G/H dans un seul JSON final (les résultats A/C/D du run courant sont
-   déjà dans le fichier ; les sauvegarder avant de relancer, ou relancer la suite
-   complète `--scenarios A,B,C,D,E,F,G,H` d'un seul coup pour un fichier unique).
-3. **Vigilance parcours H (victoire)** : la simulation hors écran `--bot-sim`
-   montre le bot *glouton* rester à ~50–70 nourritures (état `PLAYING`, pas
-   victoire) en ~800–1900 pas. Le parcours H utilise un **bot cycle hamiltonien**
-   (`e2e/simuler_cycle.py`, victoire annoncée en ~40 000 pas) sous
-   `SNAKE_ACCELERATION=6`. **Vérifier d'abord** que `simuler_cycle.py` mène bien à
-   `VICTORY` (`.venv/bin/python e2e/simuler_cycle.py` ou
-   `run_e2e.py --bot-sim`) ; si le bot cycle n'atteint pas la victoire en 2
-   tentatives (timeout 1500 s chacune), **noter l'échec** (règle utilisateur :
-   2 essais max/problème) en distinguant clairement la détection de victoire déjà
-   prouvée par le test d'intégration à état préparé
-   (`tests/test_core.py::test_victoire_ete_prepare` ou équivalent).
-4. Puis **E6** : relecture du code, mesure perf (FPS via l'état, `ps -o %cpu,rss`),
-   finaliser le README (déjà amorcé), vérifier qu'aucun venv/cache/sauvegarde/secrets
-   n'est suivi par Git, dernier commit + push, contrôle SHA local == distant, et
-   rédiger le **rapport final** (section 15 de la mission) en distinguant
-   réalisé / vérifié / non vérifié / non réalisé.
+   Ne pas committer : `.venv/`, `evidence/e2e/E5_journal.log` (ignoré),
+   les captures (`evidence/e2e/captures/`, ignorées), `~/.config/snake-qwen4/`.
+2. **E6 (accord utilisateur requis)** : relecture du code, mesure perf (FPS
+   via l'état, `ps -o %cpu,rss` — déjà mesuré en B : 62,2 fps / 74,9 % /
+   142 Mo), finaliser le README (amorcé), vérifier qu'aucun venv/cache/
+   sauvegarde/secrets n'est suivi, dernier commit+push, contrôle SHA, et
+   rédiger le **rapport final** (mission §15) en distinguant réalisé /
+   vérifié / non vérifié / non réalisé. Pour H, formuler : « victoire non
+   réalisée en partie réellement jouée (bot XTEST insuffisant à ×6, 2 essais) ;
+   détection de victoire prouvée par test d'intégration à état préparé ;
+   bot cycle validé hors écran ».
+3. **Pièges-specificques Fedora 44** (vs serveur Ubuntu d'origine) :
+   - `xdotool`/`scrot` absents → harnais 100 % ctypes X11 (XTEST, XGetImage,
+     XSendEvent WM_DELETE_WINDOW, XKillClient) — déjà en place, ne pas régresser.
+   - Wayland/HiDPI : `lancer_jeu()` impose `SDL_VIDEODRIVER=x11` et retire
+     `WAYLAND_DISPLAY` ; `tests/test_app_pygame.py` impose SDL dummy **dans le
+     module** (`discover -s tests` n'exécute pas `tests/__init__.py`).
+   - SDL 2.32.74 sous Xvfb sans WM : bascule plein écran ~5 s (jeu gelé,
+     message « Time out elapsed after mode switch... reverting ») → timeout
+     harnais 10 s (C03 testé par l'état, jamais par capture).
+   - Fondu d'apparition 0,4 s : toute capture de jeu doit attendre ≥ 0,5 s
+     (sinon scène assombrie sous la tolérance ±45 de l'analyseur).
+4. **Hypothèse échec H (NON vérifiée, si un jour accordée)** : à ×6
+   (36 cases/s, 28 ms/case), la boucle XTEST (poll 2 ms) réagit à l'état
+   écrit à 60 fps ; la file `pending` (max 2) sature de virages pour des
+   cases déjà dépassées → DEAD à ~6,6 s. Piste : envoyer la direction de la
+   case cible du cycle *en avance* (prédiction) plutôt que réagir, ou
+   réduire l'accélération. Le bot hors écran (`simuler_cycle.py`) gagne, donc
+   la logique de cycle elle-même est saine.
 
 ## Commandes de vérification rapides (déjà validées)
 

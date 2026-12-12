@@ -6,9 +6,17 @@ Ici : mapping clavier exact, navigation des écrans, pause, défaite,
 persistance du meilleur score, victoire (état préparé), rendu sans exception.
 """
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+
+# Pilote dummy imposé AVANT tout import de pygame, quelle que soit la façon
+# dont unittest est lancé (« discover -s tests » importe les modules au niveau
+# top-level sans exécuter tests/__init__.py ; sur un poste avec affichage
+# Wayland/HiDPI, sinon pygame prend le vrai pilote et redimensionne la fenêtre).
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
 

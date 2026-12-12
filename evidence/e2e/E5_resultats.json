@@ -6,8 +6,8 @@
         "ok": true,
         "details": {
           "ecran": "MENU",
-          "fps": 62.3,
-          "meilleur_score": 0,
+          "fps": 62.5,
+          "meilleur_score": 100,
           "index_difficulte": 1,
           "difficulte": null,
           "plein_ecran": false
@@ -30,8 +30,8 @@
         "ok": true,
         "details": {
           "ecran": "DIFFICulte",
-          "fps": 62.0,
-          "meilleur_score": 0,
+          "fps": 62.5,
+          "meilleur_score": 100,
           "index_difficulte": 1,
           "difficulte": null,
           "plein_ecran": false
@@ -42,8 +42,8 @@
         "ok": true,
         "details": {
           "ecran": "DIFFICulte",
-          "fps": 62.1,
-          "meilleur_score": 0,
+          "fps": 62.3,
+          "meilleur_score": 100,
           "index_difficulte": 0,
           "difficulte": null,
           "plein_ecran": false
@@ -54,8 +54,8 @@
         "ok": true,
         "details": {
           "ecran": "JEU",
-          "fps": 62.1,
-          "meilleur_score": 0,
+          "fps": 62.4,
+          "meilleur_score": 100,
           "index_difficulte": 0,
           "difficulte": "FACILE",
           "plein_ecran": false,
@@ -81,8 +81,8 @@
             ]
           ],
           "nourriture": [
-            10,
-            18
+            8,
+            17
           ],
           "direction": "RIGHT",
           "obstacles": [],
@@ -93,12 +93,93 @@
         "nom": "partie_rendue_serpent_nourriture",
         "ok": true,
         "details": {
-          "serpent_vert_neon": 224,
+          "serpent_vert_neon": 254,
           "nourriture_rouge_orange": 28,
           "texte_clair": 50,
           "obstacle_violet": 0,
           "victoire_or": 0,
           "defaite_rouge": 28
+        }
+      }
+    ],
+    "ok": true
+  },
+  "B": {
+    "sous_tests": [
+      {
+        "nom": "partie_demarree",
+        "ok": true,
+        "details": {
+          "ecran": "JEU",
+          "fps": 62.1,
+          "meilleur_score": 100,
+          "index_difficulte": 0,
+          "difficulte": "FACILE",
+          "plein_ecran": false,
+          "etat": "PLAYING",
+          "score": 0,
+          "nourmanges": 0,
+          "tete": [
+            10,
+            10
+          ],
+          "serpent": [
+            [
+              10,
+              10
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              8,
+              10
+            ]
+          ],
+          "nourriture": [
+            0,
+            12
+          ],
+          "direction": "RIGHT",
+          "obstacles": [],
+          "multiplicateur_vitesse": 1.0
+        }
+      },
+      {
+        "nom": "dix_nourritures_mangees",
+        "ok": true,
+        "details": {
+          "nourmanges": 10
+        }
+      },
+      {
+        "nom": "score_au_moins_100",
+        "ok": true,
+        "details": {
+          "score": 100
+        }
+      },
+      {
+        "nom": "serpent_agrandi",
+        "ok": true,
+        "details": {
+          "longueur": 13
+        }
+      },
+      {
+        "nom": "vitesse_augmentee",
+        "ok": true,
+        "details": {
+          "multiplicateur": 1.2
+        }
+      },
+      {
+        "nom": "performance_mesuree",
+        "ok": true,
+        "details": {
+          "fps_jeu": 62.2,
+          "ps_cpu_rss": "74.9 142296"
         }
       }
     ],
@@ -213,15 +294,15 @@
       {
         "nom": "ecran_defaite_rendu",
         "ok": true,
-        "details": 693
+        "details": 701
       },
       {
         "nom": "reinitialisation_complete",
         "ok": true,
         "details": {
           "ecran": "JEU",
-          "fps": 62.4,
-          "meilleur_score": 0,
+          "fps": 62.2,
+          "meilleur_score": 100,
           "index_difficulte": 0,
           "difficulte": "FACILE",
           "plein_ecran": false,
@@ -247,7 +328,7 @@
             ]
           ],
           "nourriture": [
-            16,
+            6,
             5
           ],
           "direction": "RIGHT",
@@ -257,5 +338,157 @@
       }
     ],
     "ok": true
+  },
+  "E": {
+    "sous_tests": [
+      {
+        "nom": "session1_score_positif",
+        "ok": true,
+        "details": {
+          "score": 30
+        }
+      },
+      {
+        "nom": "session1_terminee_par_defaite",
+        "ok": true,
+        "details": "DEFAITE"
+      },
+      {
+        "nom": "fermeture_propre",
+        "ok": true,
+        "details": {
+          "code": 0
+        }
+      },
+      {
+        "nom": "meilleur_score_enregistre",
+        "ok": true,
+        "details": {
+          "disque": 100,
+          "score_session": 30
+        }
+      },
+      {
+        "nom": "meilleur_score_recharge_au_demarrage",
+        "ok": true,
+        "details": {
+          "meilleur_score": 100
+        }
+      },
+      {
+        "nom": "score_inferier_ne_modifie_pas_le_record",
+        "ok": true,
+        "details": {
+          "avant": 100,
+          "apres": 100
+        }
+      }
+    ],
+    "ok": true
+  },
+  "F": {
+    "sous_tests": [
+      {
+        "nom": "difficulte_facile",
+        "ok": true,
+        "details": {
+          "difficulte": "FACILE",
+          "obstacles": 0,
+          "attendus": 0,
+          "cps_base": 6
+        }
+      },
+      {
+        "nom": "difficulte_moyenne",
+        "ok": true,
+        "details": {
+          "difficulte": "MOYENNE",
+          "obstacles": 6,
+          "attendus": 6,
+          "cps_base": 9
+        }
+      },
+      {
+        "nom": "obstacles_visibles_moyenne",
+        "ok": true,
+        "details": 516
+      },
+      {
+        "nom": "difficulte_difficile",
+        "ok": true,
+        "details": {
+          "difficulte": "DIFFICILE",
+          "obstacles": 12,
+          "attendus": 12,
+          "cps_base": 13
+        }
+      },
+      {
+        "nom": "obstacles_visibles_difficile",
+        "ok": true,
+        "details": 1032
+      }
+    ],
+    "ok": true
+  },
+  "G": {
+    "sous_tests": [
+      {
+        "nom": "quitter_depuis_menu_code_0",
+        "ok": true,
+        "details": {
+          "code": 0
+        }
+      },
+      {
+        "nom": "quitter_depuis_menu_sans_erreur",
+        "ok": true,
+        "details": {
+          "traceback": false
+        }
+      },
+      {
+        "nom": "fermeture_fenetre_en_partie_xkillclient",
+        "ok": true,
+        "details": {
+          "code": 1,
+          "methode": "xkillclient"
+        }
+      },
+      {
+        "nom": "fermeture_fenetre_sans_traceback",
+        "ok": true,
+        "details": {
+          "traceback": false,
+          "extraits": "ETECT_AVX2=1 if you are compiling without cross compilation.\npygame 2.6.1 (SDL 2.32.74, Python 3.14.9)\nHello from the pygame community. https://www.pygame.org/contribute.html\nXIO:  fatal IO error 0 (Success) on X server \":99\"\n      after 2107 requests (2107 known processed) with 0 events remaining.\n"
+        }
+      }
+    ],
+    "ok": true
+  },
+  "H": {
+    "sous_tests": [],
+    "tentatives": [
+      {
+        "essai": 1,
+        "etat": "DEAD",
+        "duree_s": 6.6,
+        "nourmanges": 2,
+        "score": 20,
+        "longueur": 5,
+        "frappes_envoyees": 397
+      },
+      {
+        "essai": 2,
+        "etat": "DEAD",
+        "duree_s": 6.6,
+        "nourmanges": 0,
+        "score": 0,
+        "longueur": 3,
+        "frappes_envoyees": 391
+      }
+    ],
+    "ok": false,
+    "note": "Bot cycle insuffisant en 2 tentatives ; la détection de victoire reste prouvée par le scénario d'intégration à état préparé (test_victoire_ete_prepare), explicitement distingué d'une partie réellement jouée."
   }
 }

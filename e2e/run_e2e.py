@@ -180,6 +180,19 @@ class XImage(ctypes.Structure):
                 ("obdata", ctypes.c_void_p), ("f", ctypes.c_void_p)]
 
 
+class XClientMessageEvent(ctypes.Structure):
+    """Miroir de XClientMessageEvent (x86_64) — alignmentes gérées par ctypes
+    comme par le compilateur C (utilisé pour WM_DELETE_WINDOW)."""
+    _fields_ = [("type", ctypes.c_int),
+                ("serial", ctypes.c_ulong),
+                ("send_event", ctypes.c_int),
+                ("display", ctypes.c_void_p),
+                ("window", ctypes.c_ulong),
+                ("message_type", ctypes.c_ulong),
+                ("format", ctypes.c_int),
+                ("data", ctypes.c_long * 5)]
+
+
 def ecrire_png(chemin: Path, largeur: int, hauteur: int, rgb: bytes) -> None:
     """Écrit un PNG RVB 8 bits en pur Python (zlib + CRC), sans dépendance."""
     def bloc(balise: bytes, donnees: bytes) -> bytes:
@@ -242,6 +255,14 @@ class FrappeurX11:
         self.x11.XSync.argtypes = [ctypes.c_void_p, ctypes.c_int]
         self.x11.XSetInputFocus.argtypes = [
             ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
+        self.x11.XInternAtom.restype = ctypes.c_ulong
+        self.x11.XInternAtom.argtypes = [
+            ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+        self.x11.XSendEvent.restype = ctypes.c_int
+        self.x11.XSendEvent.argtypes = [
+            ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_long,
+            ctypes.POINTER(XClientMessageEvent)]
+        self.x11.XKillClient.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
         # Gestionnaire d'erreurs X personnalisé : absorbe les erreurs X
         # (BadMatch d'une capture hors écran, etc.) au lieu de tuer le
         # processus — vérifié diag9b le 12/12. Les erreurs sont comptées
@@ -286,6 +307,32 @@ class FrappeurX11:
     def focuser(self, fenetre: int) -> None:
         # RevertToParent = 2, CurrentTime = 0
         self.x11.XSetInputFocus(self.d, fenetre, 2, 0)
+        self.x11.XSync(self.d, 0)
+
+    def message_wm_delete(self, fenetre: int) -> bool:
+        """Envoie le message ClientMessage WM_DELETE_WINDOW à la fenêtre —
+        équivalent exact de `xdotool windowclose` (xdotool absent de cette
+        machine). Structure XClientMessageEvent : type=ClientMessage(33),
+        format=32, data.l[0]=CurrentTime."""
+        atom = self.x11.XInternAtom(self.d, b"WM_DELETE_WINDOW", 0)
+        if not atom:
+            return False
+        evenement = XClientMessageEvent()
+        evenement.type = 33          # ClientMessage
+        evenement.display = self.d
+        evenement.window = fenetre
+        evenement.message_type = atom
+        evenement.format = 32
+        evenement.data[0] = 0       # CurrentTime
+        self.x11.XSendEvent(self.d, fenetre, 0, 0,
+                            ctypes.byref(evenement))
+        self.x11.XSync(self.d, 0)
+        return True
+
+    def tuer_client(self, fenetre: int) -> None:
+        """XKillClient — équivalent de `xdotool windowkill` (repli
+        destructif côté X, utilisé sans gestionnaire de fenêtres)."""
+        self.x11.XKillClient(self.d, fenetre)
         self.x11.XSync(self.d, 0)
 
     def enfants_de(self, fenetre: int) -> list:
@@ -375,12 +422,17 @@ class Harnais:
 
     # --- infrastructure
     def xvfb_actif(self) -> bool:
-        # xdpyinfo n'est pas installé sur ce serveur ; xdotool l'est.
+        # Sonde via libX11 (ctypes) : xdpyinfo ni xdotool ne sont pas
+        # installés sur toutes les machines de benchmark (xdotool l'était
+        # sur le serveur Ubuntu d'origine ; absent ici).
         try:
-            r = subprocess.run(["xdotool", "getdisplaygeometry"],
-                               capture_output=True, timeout=5,
-                               env={**os.environ, "DISPLAY": DISPLAY})
-            return r.returncode == 0
+            x11 = ctypes.CDLL("libX11.so.6")
+            x11.XOpenDisplay.restype = ctypes.c_void_p
+            d = x11.XOpenDisplay(DISPLAY.encode())
+            if not d:
+                return False
+            x11.XCloseDisplay(ctypes.c_void_p(d))
+            return True
         except Exception:
             return False
 
@@ -420,6 +472,12 @@ class Harnais:
         # l'analyse PNG hors écran) ; il ne doit surtout pas fuiter dans le
         # jeu, qui doit créer une VRAIE fenêtre X11.
         env.pop("SDL_VIDEODRIVER", None)
+        # Pilote X11 imposé : sur un poste avec session Wayland active
+        # (WAYLAND_DISPLAY défini), SDL ouvrirait la fenêtre du jeu sur le
+        # bureau réel au lieu de Xvfb — la détection XQueryTree sur :99
+        # ne la verrait jamais.
+        env["SDL_VIDEODRIVER"] = "x11"
+        env.pop("WAYLAND_DISPLAY", None)
         env["DISPLAY"] = DISPLAY
         env["SDL_AUDIODRIVER"] = "dummy"
         env["SNAKE_STATE_FILE"] = str(ETAT)
@@ -598,13 +656,21 @@ def demarrer_facile(h: Harnais) -> dict:
 
 
 def vers_le_bord(etat: dict) -> str | None:
-    """Touche dirigée vers le bord le plus proche (mort volontaire réelle)."""
+    """Touche dirigée vers le bord le plus proche (mort volontaire réelle).
+
+    La touche opposée à la direction courante est ignorée par le jeu
+    (demi-tour interdit) : on l'écarte. `direction` est un nom de
+    Direction ("RIGHT"...), pas un nom de touche — le dictionnaire
+    d'opposition doit utiliser les noms de direction (corrige le
+    KeyError 'RIGHT' constaté au premier run de E sur cette machine).
+    """
     x, y = etat["tete"]
     distances = {"d": 19 - x, "a": x, "s": 19 - y, "w": y}
     direction = etat.get("direction", "RIGHT")
-    oppose = {"d": "a", "a": "d", "s": "w", "w": "s"}
+    oppose = {"RIGHT": "a", "LEFT": "d", "UP": "s", "DOWN": "w"}
+    interdite = oppose.get(direction)
     for touche, _ in sorted(distances.items(), key=lambda p: p[1]):
-        if oppose[direction] != touche:
+        if touche != interdite:
             return touche
     return None
 
@@ -787,11 +853,17 @@ def parcours_c(h: Harnais, j: Journal) -> dict:
     except RuntimeError as erreur:
         j.log(f"C02 capture échouée (non bloquant) : {erreur}")
     h.touche("f")
+    # SDL 2.32.74 sous Xvfb sans gestionnaire de fenêtres met ~5 s à
+    # effectuer le changement de mode (« Time out elapsed after mode
+    # switch... reverting »), pendant quoi le jeu est gelé et le fichier
+    # d'état non mis à jour — timeout porté de 3 s à 10 s (diagnostic
+    # diag_c.py, 12/12/2026). Le drapeau plein_ecran finit par passer à
+    # True : C03 reste « vérifié par l'état, pas par la capture ».
     etat_plein = h.attendre(lambda e: e.get("plein_ecran") is True
-                            and e.get("ecran") == "JEU", timeout=3)
+                            and e.get("ecran") == "JEU", timeout=10)
     h.touche("f")
     etat_retour = h.attendre(lambda e: e.get("plein_ecran") is False
-                             and e.get("ecran") == "JEU", timeout=3)
+                             and e.get("ecran") == "JEU", timeout=10)
     time.sleep(0.3)
     h.trouver_fenetre()   # l'ID de fenêtre change en basculant
     try:
@@ -895,7 +967,7 @@ def parcours_e(h: Harnais, j: Journal) -> dict:
     h.attendre(lambda e: e.get("ecran") == "MENU", timeout=3)
     h.touche("Escape")   # MENU -> quitter
     code = h.proc.wait(timeout=5) if h.proc.poll() is None else h.proc.returncode
-    h.log(f"Processus terminé, code de sortie = {code}")
+    j.log(f"Processus terminé, code de sortie = {code}")
     h.proc = None
     resultat["sous_tests"].append({"nom": "fermeture_propre", "ok": code == 0,
                                    "details": {"code": code}})
@@ -963,6 +1035,15 @@ def parcours_f(h: Harnais, j: Journal) -> dict:
             "details": {"difficulte": etat.get("difficulte") if etat else None,
                         "obstacles": len(etat.get("obstacles", [])) if etat else None,
                         "attendus": nb_obstacles, "cps_base": cps}})
+        # Stabilisation avant capture : le fondu d'apparition (0,4 s de
+        # temps de rendu, voile (13,18,32) sur toute la scène) assombrit
+        # serpent/nourriture/obstacles sous la tolérance ±45 de
+        # l'analyseur — les captures prises immédiatement après le
+        # démarrage comptaient 0 obstacle alors que l'état en confirmait
+        # 6/12 (run du 12/12/2026). 0,5 s laisse le fondu se terminer
+        # (0,4 s) tout en gardant le serpent vivant sur Difficile
+        # (13 cases/s : mort au bord droit à ~0,77 s depuis (10,10)).
+        time.sleep(0.5)
         chemin = h.capture(capture)
         rapport = analyser_fn(str(chemin), region=(0, 0, *CANVAS))
         if nb_obstacles:
@@ -988,7 +1069,7 @@ def parcours_g(h: Harnais, j: Journal) -> dict:
             code = h.proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             code = None
-    h.log(f"G1 quitter depuis le menu : code={code}")
+    j.log(f"G1 quitter depuis le menu : code={code}")
     h.proc = None
     resultat["sous_tests"].append({"nom": "quitter_depuis_menu_code_0",
                                    "ok": code == 0, "details": {"code": code}})
@@ -999,8 +1080,10 @@ def parcours_g(h: Harnais, j: Journal) -> dict:
         "ok": not traceback_present,
         "details": {"traceback": traceback_present}})
 
-    # G2 : fermer la fenêtre pendant une partie (xdotool windowclose = message
-    # WM_DELETE_WINDOW, le mécanisme réel de fermeture d'une fenêtre).
+    # G2 : fermer la fenêtre pendant une partie. WM_DELETE_WINDOW via
+    # XSendEvent (ctypes/libX11) — équivalent exact de `xdotool windowclose`
+    # (xdotool absent de cette machine de benchmark) ; le message ClientMessage
+    # est bien le mécanisme réel de fermeture d'une fenêtre SDL.
     h.lancer_jeu()
     h.touche("Return")
     h.attendre(lambda e: e.get("ecran") == "DIFFICulte", timeout=3)
@@ -1008,30 +1091,28 @@ def parcours_g(h: Harnais, j: Journal) -> dict:
     h.touche("Return")
     h.attendre(lambda e: e.get("ecran") == "JEU"
                and e.get("etat") == "PLAYING", timeout=3)
-    cmd = f"xdotool windowclose {h.fenetre}"
+    cmd = f"XSendEvent WM_DELETE_WINDOW vers fenêtre {h.fenetre}"
     j.commande(cmd)
-    subprocess.run(["xdotool", "windowclose", str(h.fenetre)],
-                   env={**os.environ, "DISPLAY": DISPLAY}, check=False)
+    h.frappeur.message_wm_delete(int(h.fenetre))
     code = None
     if h.proc.poll() is None:
         try:
             code = h.proc.wait(timeout=8)
         except subprocess.TimeoutExpired:
             code = None
-    methode = "windowclose"
+    methode = "wm_delete_window"
     if code is None:
-        # Repli documenté : windowkill (destructif côté X).
-        cmd = f"xdotool windowkill {h.fenetre}"
-        j.commande(cmd + "  (repli : windowclose inefficace sans gestionnaire)")
-        subprocess.run(["xdotool", "windowkill", str(h.fenetre)],
-                       env={**os.environ, "DISPLAY": DISPLAY}, check=False)
-        methode = "windowkill"
+        # Repli documenté : XKillClient (destructif côté X).
+        cmd = f"XKillClient fenêtre {h.fenetre}"
+        j.commande(cmd + "  (repli : WM_DELETE_WINDOW inefficace sans gestionnaire)")
+        h.frappeur.tuer_client(int(h.fenetre))
+        methode = "xkillclient"
         try:
             code = h.proc.wait(timeout=8)
         except subprocess.TimeoutExpired:
             h.proc.kill()
             code = h.proc.wait(timeout=5)
-    h.log(f"G2 fermeture fenêtre en partie ({methode}) : code={code}")
+    j.log(f"G2 fermeture fenêtre en partie ({methode}) : code={code}")
     stderr = h.stderr_jeu()
     traceback_present = "Traceback" in stderr
     h.proc = None

@@ -43,24 +43,28 @@ Fichier de suivi : décisions, étapes réalisées, tests, difficultés, prochai
 | E2 logique pure | TERMINÉ | abd0489 | 30 tests unittest : OK, sortie 0 — evidence/tests/E2_red.log (rouge : ModuleNotFoundError) et E2_green.log (vert) |
 | E3 stockage meilleur score | TERMINÉ | a01dff4 | 11 tests unittest : OK, sortie 0 — evidence/tests/E3_red.log, E3_green.log, E3_full.log (suite complète 41 tests OK) |
 | E4 app pygame + intégration | TERMINÉ | 6f92b62 | 55 tests unittest : OK, sortie 0 (E4_full.log) ; smoke scripté 240 images : OK, sortie 0 (E4_smoke.log) |
-| E5 E2E Xvfb parcours A–H | EN COURS | (à venir) | **A, C, D : OK (3/3, exit 0)** — evidence/e2e/E5_resultats.json. B, E, F, G, H : non exécutés (arrêt quotas utilisateur). |
+| E5 E2E Xvfb parcours A–H | 7/8 — H consigné | (à venir) | **Run complet A–H (Fedora 44, 12/12) : A, B, C, D, E, F, G OK ; H échoue après 2 tentatives (règle 2 essais), note de repli dans le JSON** — evidence/e2e/E5_resultats.json (SUMMARY 7/8, exit 1). |
 | E6 revue, perf, README final | à faire | — | — |
 
-### Détail E5 (run du 12/12/2026, `SUMMARY 3/3`, exit 0)
+### Détail E5 — run complet du 12/12/2026 (Fedora 44, `SUMMARY 7/8`, exit 1)
 
-- **Parcours A (6/6)** : menu + rendu (texte_clair 381, taille_jeu 719×799),
-  difficultés, Facile, partie rendue serpent+nourriture (nourriture_rouge_orange 28).
-- **Parcours C (13/13)** : W/A/S/D + 4 flèches équivalentes, demi-tour interdit,
-  pause/reprise, **plein écran basculé par l'état** (drapeau `plein_ecran`).
-- **Parcours D (4/4)** : collision bord réelle (DEAD), écran défaite rendu
-  (defaite_rouge 693), réinitialisation complète.
-- **C03 (plein écran) = « vérifié par l'état, pas par la capture »** : sous Xvfb
-  sans gestionnaire de fenêtres, la fenêtre plein écran (1024×900) reste en
-  (152,50) et déborde de l'écran → `XGetImage` = BadMatch (limite d'environnement,
-  pas un défaut du jeu). F est donc testé via le drapeau `plein_ecran` du fichier
-  d'état + le jeu qui continue de tourner. C02/C04 (fenêtrées 720×800) subsistent.
-- **B, E, F, G, H : ⬜ non exécutés** (consigne utilisateur : quotas machine).
-  Reprise : `DISPLAY=:99 .venv/bin/python e2e/run_e2e.py --scenarios B,E,F,G` puis H.
+- **A (6/6), B (5/5), C (13/13), D (4/4), E (6/6), F (5/5), G (4/4) : OK.**
+  B : 10 nourritures réelles, score 100, longueur 13, ×1,2, 62 fps / 74,9 %
+  CPU / 142 Mo RSS. C : plein écran basculé par l'état (timeout 10 s — SDL
+  2.32.74 met ~5 s sous Xvfb). E : persistance vérifiée (fermeture code 0,
+  rechargement, score inférieur sans effet). F : obstacles rendus (516 /
+  1032 px violets) après stabilisation 0,5 s (fin du fondu d'apparition).
+  G : menu → code 0 ; fenêtre en partie → repli XKillClient documenté.
+- **H : ÉCHEC CONSIGNED.** 2 tentatives (règle utilisateur : 2 essais max),
+  chacune DEAD à ~6,6 s sous accélération ×6. Note de repli dans le JSON :
+  la détection de victoire est prouvée par le test d'intégration à état
+  préparé (`test_victoire_ete_prepare`), distinguée d'une partie réellement
+  jouée. Bot cycle validé hors écran (`simuler_cycle.py`, VICTORY ×3 graines).
+  Hypothèse (non vérifiée) : saturation de la file `pending` à 36 cases/s.
+- **C03 (plein écran) = « vérifié par l'état, pas par la capture »** : sous
+  Xvfb sans gestionnaire de fenêtres, `XGetImage` renvoie BadMatch (limite
+  d'environnement, pas un défaut du jeu). C02/C04 (fenêtrées 720×800) subsistent.
+- Détails complets : `progress.md` sections E5 et PAUSE.
 
 ## Journal des outils
 
@@ -72,8 +76,15 @@ Fichier de suivi : décisions, étapes réalisées, tests, difficultés, prochai
 
 ## Prochaine action
 
-**Reprise E5 (parcours restants B, E, F, G, H), puis E6.** Voir `context.md`
-(« PROCHAINE ÉTAPE ») pour la marche à suivre détaillée.
+**⏸ PAUSE le 12/12/2026 (2e suspension)** — voir `progress.md` section
+« PAUSE » pour l'état complet. Run E2E complet A–H : **7/8 OK** (A, B, C, D,
+E, F, G) ; **H consigné après 2 tentatives** (règle utilisateur épuisée — ne
+pas relancer sans accord). 55/55 tests unittest OK. Modifications non
+commitées (harnais, tests, preuves, docs).
+
+À la reprise (UNE SEULE prochaine action) : **commit + push** de l'état E5
+(correctifs harnais/tests + `E5_resultats.json` 7/8 + docs), contrôle SHA
+local == distant ; puis E6 sur accord explicite.
 
 - E5 : parcours **A, C, D passés** (3/3, exit 0). Il reste **B, E, F, G, H**
   (non exécutés — arrêt sur consigne utilisateur, quotas machine). H est long

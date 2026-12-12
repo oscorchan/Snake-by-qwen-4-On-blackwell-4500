@@ -68,16 +68,19 @@ non vérifié / non réalisé**.
 - Revalidé : `unittest` → `OK` (55), `--smoke` → `SMOKE_EXIT=0`, champ
   `plein_ecran` présent dans le fichier d'état (vérifié via `main.py` sous Xvfb).
 
-## E5 — Tests E2E sur Xvfb (parcours A–H) 🟡 EN COURS
+## E5 — Tests E2E sur Xvfb (parcours A–H) 🟡 7/8 — H consigné (règle 2 essais)
 
 Harnais `e2e/run_e2e.py` (~1150 lignes) : Xvfb :99, détection fenêtre par
 `XQueryTree` + `XSetInputFocus`, frappes **XTEST** (ctypes/libXtst), captures
 **`XGetImage` → PNG pur Python**, analyse programmatique (`analyser_capture.py`),
 gestionnaire d'erreurs X personnalisé.
 
-### Parcours passés ✅ (run du 12/12, `SUMMARY 3/3`, exit 0)
+### Run initial (serveur Ubuntu, 12/12) — A/C/D ✅ (`SUMMARY 3/3`, exit 0)
 
-Preuves : `evidence/e2e/E5_resultats.json`, `evidence/e2e/E5_journal.log`.
+Preuve d'origine : JSON serveur sauvé dans
+`~/.hermes/cache/scratch/E5_resultats_serveur_origine.json` (le JSON courant
+`evidence/e2e/E5_resultats.json` contient le run complet Fedora 44 — voir
+section suivante, 8 scénarios en un seul fichier).
 
 - **Parcours A (première utilisation) — 6/6 OK** : menu affiché + rendu (texte_clair
   381, taille_jeu 719×799, contraste 12.9), menu→difficultés, sélection Facile,
@@ -93,26 +96,107 @@ Preuves : `evidence/e2e/E5_resultats.json`, `evidence/e2e/E5_journal.log`.
   écran rendu (defaite_rouge 693 > 10), réinitialisation complète (score 0, tête
   [10,10], longueur 3).
 
-### Parcours non exécutés ⬜ (arrêt sur consigne utilisateur — quotas)
+### Run complet A–H (Fedora 44, 12/12) — `SUMMARY 7/8`, exit 1
 
-- **B** (partie réelle ≥10 nourritures, agrandissement, score, vitesse) : ⬜
-- **E** (persistance meilleur score fermeture/relance) : ⬜
-- **F** (trois difficultés : vitesses/obstacles/rendus) : ⬜
-- **G** (fermeture menu + fermeture fenêtre en partie) : ⬜
-- **H** (victoire, bot cycle hamiltonien, accélération ×6) : ⬜ — **à vérifier** :
-  `--bot-sim` montre le bot glouton à ~50–70 nourritures (`PLAYING`) ; le bot
-  cycle (H) doit d'abord être validé via `simuler_cycle.py`.
+Commande : `.venv/bin/python e2e/run_e2e.py --scenarios A,B,C,D,E,F,G,H`
+(run unique → un seul `E5_resultats.json` contenant les 8 scénarios, fusion
+inutile ; journal `evidence/e2e/E5_journal.log`, non suivi par Git).
 
-Commande (quand quotas disponibles) :
-```bash
-DISPLAY=:99 .venv/bin/python e2e/run_e2e.py --scenarios B,E,F,G   # puis H séparément
-```
+- **A 6/6 ✅ · B 5/5 ✅ · C 13/13 ✅ · D 4/4 ✅ · E 6/6 ✅ · F 5/5 ✅ · G 4/4 ✅**
+- **B** : 10 nourritures réelles mangées, score 100, longueur 13,
+  multiplicateur ×1,2 ; perf mesurée 62,2 fps / 74,9 % CPU / 142 Mo RSS.
+- **C** : W/A/S/D + 4 flèches, demi-tour interdit, pause/reprise ; plein
+  écran basculé **par l'état** (`plein_ecran` True puis False, jeu vivant) —
+  timeout porté à 10 s (SDL 2.32.74 met ~5 s à basculer sous Xvfb sans WM ;
+  correctif appliqué et **vérifié**). C03 = « vérifié par l'état, pas par la
+  capture » (limite Xvfb, pas un défaut du jeu).
+- **D** : collision bord réelle (DEAD), écran DEFAITE rendu (defaite_rouge
+  701 > 10), réinitialisation complète (score 0, tête [10,10], longueur 3).
+- **E** : persistance vérifiée — session 1 : score 30, DEFAITE, fermeture
+  code 0 ; disque 100 ≥ score session 30 (record antérieur conservé,
+  attendu) ; rechargé au démarrage (`meilleur_score` 100) ; session 2 avec
+  score inférieur ne modifie pas le record (100 → 100).
+- **F** : Facile 0 obstacle / Moyenne 6 / Difficile 12 (état), vitesses de
+  base 6/9/13 cases/s ; obstacles **rendus** après stabilisation 0,5 s avant
+  capture (correctif appliqué et **vérifié** : 516 px violets Moyenne, 1032
+  px Difficile — le fondu d'apparition de 0,4 s assombrissait la scène sous
+  la tolérance ±45 de l'analyseur).
+- **G** : quitter depuis le menu → code 0 sans traceback ; fermeture de la
+  fenêtre en partie → `WM_DELETE_WINDOW` ignoré par SDL sans gestionnaire de
+  fenêtres (8 s), repli `XKillClient` → code 1, sans traceback (repli
+  documenté dans le harnais).
+- **H — ÉCHEC CONSIGNED (règle utilisateur : 2 essais max/problème)** : 2
+  tentatives sous `SNAKE_ACCELERATION=6` (Facile → 36 cases/s), chacune DEAD
+  à ~6,6 s (~390 frappes XTEST envoyées, 2 puis 0 nourritures). Note de repli
+  dans le JSON : la détection de victoire reste prouvée par le test
+  d'intégration à état préparé `tests/test_app_pygame.py::test_victoire_ete_
+  prepare` (55/55 tests OK), **explicitement distinguée** d'une partie
+  réellement jouée. Le bot cycle hors écran (`e2e/simuler_cycle.py`) atteint
+  VICTORY sur 3 graines (~38–41 k pas, 397 nourritures, longueur 400).
+  **Hypothèse de diagnostic (NON vérifiée)** : décalage temporel entre la
+  boucle XTEST du harnais (poll 2 ms, état écrit à 60 fps) et la vitesse
+  réelle (28 ms/case) — la file `pending` (max 2) sature, des virages sont
+  envoyés pour des cases déjà dépassées et le serpent meurt. Piste si reprise
+  (nouvel accord requis, la règle des 2 essais étant épuisée) : prédire la
+  position cible plutôt que réagir à l'état, ou réduire l'accélération.
+
+### Correctifs harnais appliqués pendant cette session (dans `e2e/run_e2e.py`)
+1. Timeout C03 (plein écran) : 3 s → 10 s + commentaire limitatif.
+2. `parcours_f` : `time.sleep(0.5)` avant capture (fin du fondu 0,4 s ;
+   mort du serpent Difficile à ~0,77 s → marge conservée).
+3. (session précédente, désormais vérifiée) `vers_le_bord()` : KeyError
+   'RIGHT' corrigé ; `h.log` → `j.log` (E/G).
 
 ## E6 — Finalisation ⬜ À FAIRE
 
 Relecture code, perf (FPS via état, `ps -o %cpu,rss`), README final (amorcé),
 vérif Git (pas de venv/cache/sauvegardes/secrets suivis), dernier commit+push,
 contrôle SHA local==distant, **rapport final** (mission §15).
+
+---
+
+## ⏸ PAUSE — 12/12/2026 (2e suspension, après le run complet A–H)
+
+Reprise possible sur cette machine (Fedora 44, Python 3.14.9, SDL 2.32.74)
+ou sur le serveur Ubuntu d'origine (`/root/test/...`). Résumé de l'état :
+
+### Fait et vérifié
+- Run E2E complet `A,B,C,D,E,F,G,H` en un seul fichier : **7/8 OK, exit 1**
+  (détail ci-dessus, section E5). H échoue après ses 2 tentatives autorisées ;
+  l'échec est consigné avec la note de repli exigée par la règle
+  « 2 essais max/problème » — **ne pas relancer H sans accord explicite**.
+- 55/55 tests unittest OK (suite intacte depuis ; aucun code `snake/` modifié
+  depuis la dernière vérification — ne pas relancer « pour l'outillage »).
+- Harnais E2E adapté à Fedora (X11 ctypes : sonde Xvfb, XTEST, XGetImage→PNG,
+  WM_DELETE_WINDOW/XKillClient, `SDL_VIDEODRIVER=x11` + retrait de
+  `WAYLAND_DISPLAY`) + correctifs C/E/F/G — tous **vérifiés par le run**.
+- `tests/test_app_pygame.py` : SDL dummy imposé dans le module (sinon
+  `discover -s tests` sous Wayland/HiDPI ouvre une fenêtre 540×600).
+- Bot cycle hamiltonien validé hors écran (`e2e/simuler_cycle.py`, VICTORY
+  sur 3 graines) — le bot *glouton* `--bot-sim` reste à ~50–70 nourritures.
+
+### État Git / processus
+- Modifications **non commitées** (volontairement laissées pour l'étape
+  suivante) : `e2e/run_e2e.py`, `tests/test_app_pygame.py`,
+  `evidence/e2e/E5_resultats.json` (run complet 7/8), `progress.md`,
+  `SUIVI.md`, `context.md`. Dernier commit : `6a1f8f1` (docs de passation).
+- `evidence/e2e/E5_journal.log` et les captures : non suivis par Git
+  (`*.log` ignoré hors `evidence/tests/`). Journal du run aussi copié dans
+  `~/.hermes/cache/scratch/run_complet_ABH.log`.
+- Xvfb :99 actif (pid 1835964) ; aucun jeu parasite.
+- Meilleur score réel : `~/.config/snake-qwen4/highscore.json` (hors dépôt,
+  valeur 100 après les runs).
+- JSON d'origine du serveur Ubuntu sauvé dans
+  `~/.hermes/cache/scratch/E5_resultats_serveur_origine.json`.
+
+### Prochaine action (UNE SEULE, à la reprise)
+1. **Commit + push** de l'état E5 (correctifs harnais/tests + preuves 7/8 +
+   docs), contrôle SHA local == distant.
+2. Ensuite (accord utilisateur requis) : **E6** — relecture code, perf
+   (FPS via l'état, `ps -o %cpu,rss`), README final, vérification Git
+   (aucun venv/cache/secrets suivi), rapport final §15 distinguant
+   réalisé / vérifié / non vérifié / non réalisé (H : « non réalisé en partie
+   jouée ; détection de victoire prouvée par test d'intégration »).
 
 ## Difficultés majeures rencontrées et résolues (E5)
 
