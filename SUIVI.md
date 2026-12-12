@@ -42,7 +42,7 @@ Fichier de suivi : décisions, étapes réalisées, tests, difficultés, prochai
 | E1 socle | TERMINÉ | f89a4a3 | — (socle) |
 | E2 logique pure | TERMINÉ | (commit suivant) | 30 tests unittest : OK, sortie 0 — evidence/tests/E2_red.log (rouge : ModuleNotFoundError) et E2_green.log (vert) |
 | E3 stockage meilleur score | TERMINÉ | (commit suivant) | 11 tests unittest : OK, sortie 0 — evidence/tests/E3_red.log, E3_green.log, E3_full.log (suite complète 41 tests OK) |
-| E4 app pygame + intégration | à faire | — | — |
+| E4 app pygame + intégration | TERMINÉ | (commit suivant) | 55 tests unittest : OK, sortie 0 (E4_full.log) ; smoke scripté 240 images : OK, sortie 0 (E4_smoke.log) |
 | E5 E2E Xvfb parcours A–H | à faire | — | — |
 | E6 revue, perf, README final | à faire | — | — |
 
@@ -56,8 +56,11 @@ Fichier de suivi : décisions, étapes réalisées, tests, difficultés, prochai
 
 ## Prochaine action
 
-E3 : snake/storage.py (meilleur score) + tests, commit + push.
+E5 : tests graphiques de bout en bout sur Xvfb (parcours A–H) avec xdotool et
+scrot, captures analysées par vision_analyze, correctifs éventuels, commit+push.
 
-Notes E2 : 4 échecs initiaux aux tests, tous dus à des bugs de TESTS (attribut
-`_food` inexistant au lieu de `food` ; aliasing de liste dans le test de pause),
-corrigés ; la logique elle-même est passée au vert sans modification.
+Notes E4 : 55 tests (30 core + 11 storage + 14 intégration pygame sans
+affichage). Bugs corrigés en cours de route : gel de la pause qui basculait
+à tort en écran de défaite (app.py), événements du smoke postés d'un bloc au
+lieu qu'image par image, deux tests mal écrits (demi-tour légitime refusé,
+10 images trop juste pour la bascule d'écran après la mort).

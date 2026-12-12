@@ -1,0 +1,4 @@
+pygame 2.6.1 (SDL 2.28.4, Python 3.12.3)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+SMOKE JEU {'state': 'PLAYING', 'score': 0, 'food_eaten': 0, 'head': (7, 11), 'length': 3, 'direction': 'DOWN', 'food': (17, 9)} OK
+SMOKE_EXIT=0
