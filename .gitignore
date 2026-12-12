@@ -14,3 +14,6 @@ highscore.json
 # Capture d'écran et artifacts d'exécution
 evidence/captures/
 audit/
+
+# Les journaux de tests bruts sont des preuves de benchmark : suivis par Git
+!evidence/tests/*.log

@@ -39,8 +39,8 @@ Fichier de suivi : décisions, étapes réalisées, tests, difficultés, prochai
 
 | Étape | État | Commit | Tests |
 |-------|------|--------|-------|
-| E1 socle | en cours | — | — |
-| E2 logique pure | à faire | — | — |
+| E1 socle | TERMINÉ | f89a4a3 | — (socle) |
+| E2 logique pure | TERMINÉ | (commit suivant) | 30 tests unittest : OK, sortie 0 — evidence/tests/E2_red.log (rouge : ModuleNotFoundError) et E2_green.log (vert) |
 | E3 stockage meilleur score | à faire | — | — |
 | E4 app pygame + intégration | à faire | — | — |
 | E5 E2E Xvfb parcours A–H | à faire | — | — |
@@ -56,4 +56,8 @@ Fichier de suivi : décisions, étapes réalisées, tests, difficultés, prochai
 
 ## Prochaine action
 
-E1 : commit initial du socle puis push origin main.
+E3 : snake/storage.py (meilleur score) + tests, commit + push.
+
+Notes E2 : 4 échecs initiaux aux tests, tous dus à des bugs de TESTS (attribut
+`_food` inexistant au lieu de `food` ; aliasing de liste dans le test de pause),
+corrigés ; la logique elle-même est passée au vert sans modification.

@@ -1,0 +1,36 @@
+test_collision_bord_bas (test_core.TestCollisions.test_collision_bord_bas) ... ok
+test_collision_bord_droit (test_core.TestCollisions.test_collision_bord_droit) ... ok
+test_collision_bord_gauche (test_core.TestCollisions.test_collision_bord_gauche) ... ok
+test_collision_bord_haut (test_core.TestCollisions.test_collision_bord_haut) ... ok
+test_collision_corps (test_core.TestCollisions.test_collision_corps) ... ok
+test_collision_obstacle (test_core.TestCollisions.test_collision_obstacle) ... ok
+test_mort_ne_pas_nourriture (test_core.TestCollisions.test_mort_ne_pas_nourriture) ... ok
+test_changements_rapides_de_direction_file (test_core.TestDeplacements.test_changements_rapides_de_direction_file) ... ok
+test_deplacement_bas (test_core.TestDeplacements.test_deplacement_bas) ... ok
+test_deplacement_droite (test_core.TestDeplacements.test_deplacement_droite) ... ok
+test_deplacement_gauche_apres_demi_tour_interdit (test_core.TestDeplacements.test_deplacement_gauche_apres_demi_tour_interdit) ... ok
+test_deplacement_haut (test_core.TestDeplacements.test_deplacement_haut) ... ok
+test_file_limitee_a_deux (test_core.TestDeplacements.test_file_limitee_a_deux) ... ok
+test_interdiction_demi_tour (test_core.TestDeplacements.test_interdiction_demi_tour) ... ok
+test_determinisme_meme_graine (test_core.TestInitialisation.test_determinisme_meme_graine) ... ok
+test_nb_obstacles_par_difficulte (test_core.TestInitialisation.test_nb_obstacles_par_difficulte) ... ok
+test_nourriture_sur_case_libre (test_core.TestInitialisation.test_nourriture_sur_case_libre) ... ok
+test_obstacles_ne_bloquent_pas_le_couloir_de_depart (test_core.TestInitialisation.test_obstacles_ne_bloquent_pas_le_couloir_de_depart) ... ok
+test_taille_initiale_et_position (test_core.TestInitialisation.test_taille_initiale_et_position) ... ok
+test_agrandissement_en_mangeant (test_core.TestNourritureEtScore.test_agrandissement_en_mangeant) ... ok
+test_nouvelle_nourriture_jamais_sur_obstacle (test_core.TestNourritureEtScore.test_nouvelle_nourriture_jamais_sur_obstacle) ... ok
+test_score_incremental (test_core.TestNourritureEtScore.test_score_incremental) ... ok
+test_pause_gele_le_jeu (test_core.TestPause.test_pause_gele_le_jeu) ... ok
+test_pause_inutile_apres_mort (test_core.TestPause.test_pause_inutile_apres_mort) ... ok
+test_cases_libieres_par_difficulte (test_core.TestVictoireEtReinitialisation.test_cases_libieres_par_difficulte) ... ok
+test_reinitialisation_complete (test_core.TestVictoireEtReinitialisation.test_reinitialisation_complete) ... ok
+test_victoire_grille_pline (test_core.TestVictoireEtReinitialisation.test_victoire_grille_pline) ... ok
+test_intervalle_diminue_avec_la_vitesse (test_core.TestVitesse.test_intervalle_diminue_avec_la_vitesse) ... ok
+test_multiplicateur_paliers (test_core.TestVitesse.test_multiplicateur_paliers) ... ok
+test_vitesse_de_base_par_difficulte (test_core.TestVitesse.test_vitesse_de_base_par_difficulte) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.006s
+
+OK
+EXIT=0

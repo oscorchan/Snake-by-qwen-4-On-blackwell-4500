@@ -1,0 +1,1 @@
+"""Paquet Snake : logique pure (core), stockage (storage), application pygame (app)."""
