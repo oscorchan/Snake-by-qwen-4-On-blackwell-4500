@@ -1,0 +1,20 @@
+test_storage (unittest.loader._FailedTest.test_storage) ... ERROR
+
+======================================================================
+ERROR: test_storage (unittest.loader._FailedTest.test_storage)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_storage
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/test/Snake-by-qwen-4-On-blackwell-4500/tests/test_storage.py", line 10, in <module>
+    from snake.storage import load_high_score, save_high_score
+ModuleNotFoundError: No module named 'snake.storage'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+EXIT=1

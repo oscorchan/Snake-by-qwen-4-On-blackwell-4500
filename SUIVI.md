@@ -41,7 +41,7 @@ Fichier de suivi : décisions, étapes réalisées, tests, difficultés, prochai
 |-------|------|--------|-------|
 | E1 socle | TERMINÉ | f89a4a3 | — (socle) |
 | E2 logique pure | TERMINÉ | (commit suivant) | 30 tests unittest : OK, sortie 0 — evidence/tests/E2_red.log (rouge : ModuleNotFoundError) et E2_green.log (vert) |
-| E3 stockage meilleur score | à faire | — | — |
+| E3 stockage meilleur score | TERMINÉ | (commit suivant) | 11 tests unittest : OK, sortie 0 — evidence/tests/E3_red.log, E3_green.log, E3_full.log (suite complète 41 tests OK) |
 | E4 app pygame + intégration | à faire | — | — |
 | E5 E2E Xvfb parcours A–H | à faire | — | — |
 | E6 revue, perf, README final | à faire | — | — |

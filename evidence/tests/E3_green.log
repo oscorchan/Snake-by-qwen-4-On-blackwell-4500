@@ -1,0 +1,17 @@
+test_aller_retour (tests.test_storage.TestMeilleurScore.test_aller_retour) ... ok
+test_dossier_parent_cree (tests.test_storage.TestMeilleurScore.test_dossier_parent_cree) ... ok
+test_egalite_conserve_la_valeur (tests.test_storage.TestMeilleurScore.test_egalite_conserve_la_valeur) ... ok
+test_fichier_absent_retourne_zero (tests.test_storage.TestMeilleurScore.test_fichier_absent_retourne_zero) ... ok
+test_fichier_vide_retourne_zero (tests.test_storage.TestMeilleurScore.test_fichier_vide_retourne_zero) ... ok
+test_json_invalide_retourne_zero_puis_repare (tests.test_storage.TestMeilleurScore.test_json_invalide_retourne_zero_puis_repare) ... ok
+test_score_invalide_refuse_a_ecriture (tests.test_storage.TestMeilleurScore.test_score_invalide_refuse_a_ecriture) ... ok
+test_seul_un_meilleur_score_est_ecrit (tests.test_storage.TestMeilleurScore.test_seul_un_meilleur_score_est_ecrit) ... ok
+test_structure_inattendue_retourne_zero (tests.test_storage.TestMeilleurScore.test_structure_inattendue_retourne_zero) ... ok
+test_valeurs_invalides_retournent_zero (tests.test_storage.TestMeilleurScore.test_valeurs_invalides_retournent_zero) ... ok
+test_zero_est_valide (tests.test_storage.TestMeilleurScore.test_zero_est_valide) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.005s
+
+OK
+EXIT=0
