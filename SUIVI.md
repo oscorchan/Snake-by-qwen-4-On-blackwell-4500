@@ -40,11 +40,27 @@ Fichier de suivi : décisions, étapes réalisées, tests, difficultés, prochai
 | Étape | État | Commit | Tests |
 |-------|------|--------|-------|
 | E1 socle | TERMINÉ | f89a4a3 | — (socle) |
-| E2 logique pure | TERMINÉ | (commit suivant) | 30 tests unittest : OK, sortie 0 — evidence/tests/E2_red.log (rouge : ModuleNotFoundError) et E2_green.log (vert) |
-| E3 stockage meilleur score | TERMINÉ | (commit suivant) | 11 tests unittest : OK, sortie 0 — evidence/tests/E3_red.log, E3_green.log, E3_full.log (suite complète 41 tests OK) |
-| E4 app pygame + intégration | TERMINÉ | (commit suivant) | 55 tests unittest : OK, sortie 0 (E4_full.log) ; smoke scripté 240 images : OK, sortie 0 (E4_smoke.log) |
-| E5 E2E Xvfb parcours A–H | à faire | — | — |
+| E2 logique pure | TERMINÉ | abd0489 | 30 tests unittest : OK, sortie 0 — evidence/tests/E2_red.log (rouge : ModuleNotFoundError) et E2_green.log (vert) |
+| E3 stockage meilleur score | TERMINÉ | a01dff4 | 11 tests unittest : OK, sortie 0 — evidence/tests/E3_red.log, E3_green.log, E3_full.log (suite complète 41 tests OK) |
+| E4 app pygame + intégration | TERMINÉ | 6f92b62 | 55 tests unittest : OK, sortie 0 (E4_full.log) ; smoke scripté 240 images : OK, sortie 0 (E4_smoke.log) |
+| E5 E2E Xvfb parcours A–H | EN COURS | (à venir) | **A, C, D : OK (3/3, exit 0)** — evidence/e2e/E5_resultats.json. B, E, F, G, H : non exécutés (arrêt quotas utilisateur). |
 | E6 revue, perf, README final | à faire | — | — |
+
+### Détail E5 (run du 12/12/2026, `SUMMARY 3/3`, exit 0)
+
+- **Parcours A (6/6)** : menu + rendu (texte_clair 381, taille_jeu 719×799),
+  difficultés, Facile, partie rendue serpent+nourriture (nourriture_rouge_orange 28).
+- **Parcours C (13/13)** : W/A/S/D + 4 flèches équivalentes, demi-tour interdit,
+  pause/reprise, **plein écran basculé par l'état** (drapeau `plein_ecran`).
+- **Parcours D (4/4)** : collision bord réelle (DEAD), écran défaite rendu
+  (defaite_rouge 693), réinitialisation complète.
+- **C03 (plein écran) = « vérifié par l'état, pas par la capture »** : sous Xvfb
+  sans gestionnaire de fenêtres, la fenêtre plein écran (1024×900) reste en
+  (152,50) et déborde de l'écran → `XGetImage` = BadMatch (limite d'environnement,
+  pas un défaut du jeu). F est donc testé via le drapeau `plein_ecran` du fichier
+  d'état + le jeu qui continue de tourner. C02/C04 (fenêtrées 720×800) subsistent.
+- **B, E, F, G, H : ⬜ non exécutés** (consigne utilisateur : quotas machine).
+  Reprise : `DISPLAY=:99 .venv/bin/python e2e/run_e2e.py --scenarios B,E,F,G` puis H.
 
 ## Journal des outils
 
@@ -56,8 +72,16 @@ Fichier de suivi : décisions, étapes réalisées, tests, difficultés, prochai
 
 ## Prochaine action
 
-E5 : tests graphiques de bout en bout sur Xvfb (parcours A–H) avec xdotool et
-scrot, captures analysées par vision_analyze, correctifs éventuels, commit+push.
+**Reprise E5 (parcours restants B, E, F, G, H), puis E6.** Voir `context.md`
+(« PROCHAINE ÉTAPE ») pour la marche à suivre détaillée.
+
+- E5 : parcours **A, C, D passés** (3/3, exit 0). Il reste **B, E, F, G, H**
+  (non exécutés — arrêt sur consigne utilisateur, quotas machine). H est long
+  (~20–40 min) et son bot cycle hamiltonien doit d'abord être validé via
+  `e2e/simuler_cycle.py` (le bot glouton `--bot-sim` reste à ~50–70 nourritures).
+- Captures analysées **programmatiquement** (`e2e/analyser_capture.py`) car
+  `vision_analyze` est indisponible sur ce serveur (erreur 500).
+- E6 : relecture, perf, README final, vérif Git, dernier commit+push, rapport final.
 
 Notes E4 : 55 tests (30 core + 11 storage + 14 intégration pygame sans
 affichage). Bugs corrigés en cours de route : gel de la pause qui basculait

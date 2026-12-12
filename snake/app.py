@@ -7,7 +7,9 @@ fixe (720×800) puis mise à l'échelle vers la fenêtre (plein écran compris).
 from __future__ import annotations
 
 import enum
+import json
 import math
+import os
 import time
 from typing import Optional
 
@@ -89,6 +91,11 @@ class SnakeApp:
     def __init__(self, highscore_path=storage.DEFAULT_PATH, seed: Optional[int] = None):
         self.highscore_path = highscore_path
         self.seed = seed
+        # Instrumentation de test (observation seule, sans effet sur les règles) :
+        # si SNAKE_STATE_FILE est défini, un instantané de l'état est écrit
+        # à chaque image pour permettre aux scripts E2E de piloter un bot réel.
+        self.fichier_etat = os.environ.get("SNAKE_STATE_FILE")
+        self.fps = 0.0
         self.ecran = Ecran.MENU
         self.index_difficulte = 1  # Moyenne au centre de la liste
         self.meilleur_score = storage.load_high_score(highscore_path)
@@ -124,22 +131,76 @@ class SnakeApp:
     # ---------------------------------------------------------------- boucle
     def run(self, frame_limit: Optional[int] = None,
             fixed_dt: Optional[float] = None) -> Ecran:
-        """Boucle principale. frame_limit/fixed_dt : mode scripté (tests, --smoke)."""
+        """Boucle principale. frame_limit/fixed_dt : mode scripté (tests, --smoke).
+
+        SNAKE_ACCELERATION : accélération déterministe du temps (autorisée par
+        le cahier des charges pour les tests de victoire). Elle ne change ni
+        les règles ni la logique par pas : seule le temps simulé par seconde
+        réelle est multiplié.
+        """
+        facteur = float(os.environ.get("SNAKE_ACCELERATION", "1"))
         horloge = pygame.time.Clock()
         frame = 0
         while not self._quitter:
             dt = horloge.tick(FPS) / 1000.0 if fixed_dt is None else fixed_dt
             if fixed_dt is None:
-                dt = min(dt, 0.1)
+                dt = min(dt, 0.1) * facteur
+            if dt > 0:
+                instantane = 1.0 / dt
+                self.fps = (instantane if self.fps == 0.0
+                            else self.fps * 0.95 + instantane * 0.05)
             self._temps += dt
             self._evenements()
             self._mettre_a_jour(dt)
             self._dessiner()
             pygame.display.flip()
+            # L'état est écrit APRÈS le flip : quand le fichier d'instrumentation
+            # annonce un écran, cette image est déjà affichée (sinon les
+            # captures E2E pouvaient photographier la frame précédente).
+            self._ecrire_etat()
             frame += 1
             if frame_limit is not None and frame >= frame_limit:
                 break
         return self.ecran
+
+    def _ecrire_etat(self) -> None:
+        """Instrumentation d'observation seule : instantané JSON de l'état.
+
+        Activée uniquement si la variable d'environnement SNAKE_STATE_FILE est
+        définie (scripts E2E). N'a aucun effet sur les règles du jeu.
+        """
+        if not self.fichier_etat:
+            return
+        jeu = self.jeu
+        etat = {
+            "ecran": self.ecran.name,
+            "fps": round(self.fps, 1),
+            "meilleur_score": self.meilleur_score,
+            "index_difficulte": self.index_difficulte,
+            "difficulte": jeu.difficulty.name if jeu is not None else None,
+            # Drapeau plein écran : permet aux tests E2E de vérifier la
+            # bascule F par l'état du jeu (sans capture — limite Xvfb).
+            "plein_ecran": self._plein_ecran,
+        }
+        if jeu is not None:
+            etat.update({
+                "etat": jeu.state.name,
+                "score": jeu.score,
+                "nourmanges": jeu.food_eaten,
+                "tete": list(jeu.head),
+                "serpent": [list(case) for case in jeu.snake],
+                "nourriture": list(jeu.food) if jeu.food else None,
+                "direction": jeu.direction.name,
+                "obstacles": [list(o) for o in jeu.obstacles],
+                "multiplicateur_vitesse": round(jeu.speed_multiplier(), 3),
+            })
+        temporaire = self.fichier_etat + ".tmp"
+        try:
+            with open(temporaire, "w", encoding="utf-8") as flux:
+                json.dump(etat, flux)
+            os.replace(temporaire, self.fichier_etat)
+        except OSError:
+            pass
 
     def _evenements(self) -> None:
         for event in pygame.event.get():
@@ -184,9 +245,17 @@ class SnakeApp:
         self._plein_ecran = not self._plein_ecran
         try:
             if self._plein_ecran:
-                infos = pygame.display.Info()
+                # pygame.display.Info() renvoie la taille de la Fenêtre
+                # courante, pas celle de l'écran : get_desktop_sizes() donne
+                # la taille réelle de l'écran X (vérifié sous Xvfb le 12/12).
+                tailles = pygame.display.get_desktop_sizes()
+                if tailles:
+                    largeur, hauteur = max(tailles,
+                                           key=lambda t: t[0] * t[1])
+                else:
+                    largeur, hauteur = CANVAS_W, CANVAS_H
                 self._fenetre = pygame.display.set_mode(
-                    (infos.current_w, infos.current_h), pygame.FULLSCREEN)
+                    (largeur, hauteur), pygame.FULLSCREEN)
             else:
                 self._fenetre = pygame.display.set_mode((CANVAS_W, CANVAS_H))
         except pygame.error:

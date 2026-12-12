@@ -1,0 +1,261 @@
+{
+  "A": {
+    "sous_tests": [
+      {
+        "nom": "menu_affiche",
+        "ok": true,
+        "details": {
+          "ecran": "MENU",
+          "fps": 62.3,
+          "meilleur_score": 0,
+          "index_difficulte": 1,
+          "difficulte": null,
+          "plein_ecran": false
+        }
+      },
+      {
+        "nom": "menu_rendu_textes",
+        "ok": true,
+        "details": {
+          "taille_jeu": [
+            719,
+            799
+          ],
+          "texte_clair": 381,
+          "contraste": 12.9
+        }
+      },
+      {
+        "nom": "menu_vers_difficultes",
+        "ok": true,
+        "details": {
+          "ecran": "DIFFICulte",
+          "fps": 62.0,
+          "meilleur_score": 0,
+          "index_difficulte": 1,
+          "difficulte": null,
+          "plein_ecran": false
+        }
+      },
+      {
+        "nom": "selection_facile",
+        "ok": true,
+        "details": {
+          "ecran": "DIFFICulte",
+          "fps": 62.1,
+          "meilleur_score": 0,
+          "index_difficulte": 0,
+          "difficulte": null,
+          "plein_ecran": false
+        }
+      },
+      {
+        "nom": "partie_demarree_facile",
+        "ok": true,
+        "details": {
+          "ecran": "JEU",
+          "fps": 62.1,
+          "meilleur_score": 0,
+          "index_difficulte": 0,
+          "difficulte": "FACILE",
+          "plein_ecran": false,
+          "etat": "PLAYING",
+          "score": 0,
+          "nourmanges": 0,
+          "tete": [
+            10,
+            10
+          ],
+          "serpent": [
+            [
+              10,
+              10
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              8,
+              10
+            ]
+          ],
+          "nourriture": [
+            10,
+            18
+          ],
+          "direction": "RIGHT",
+          "obstacles": [],
+          "multiplicateur_vitesse": 1.0
+        }
+      },
+      {
+        "nom": "partie_rendue_serpent_nourriture",
+        "ok": true,
+        "details": {
+          "serpent_vert_neon": 224,
+          "nourriture_rouge_orange": 28,
+          "texte_clair": 50,
+          "obstacle_violet": 0,
+          "victoire_or": 0,
+          "defaite_rouge": 28
+        }
+      }
+    ],
+    "ok": true
+  },
+  "C": {
+    "sous_tests": [
+      {
+        "nom": "touche_w_vers_haut",
+        "ok": true,
+        "details": "UP"
+      },
+      {
+        "nom": "touche_a_vers_gauche",
+        "ok": true,
+        "details": "LEFT"
+      },
+      {
+        "nom": "touche_s_vers_bas",
+        "ok": true,
+        "details": "DOWN"
+      },
+      {
+        "nom": "touche_d_vers_droite",
+        "ok": true,
+        "details": "RIGHT"
+      },
+      {
+        "nom": "fleche_haut",
+        "ok": true,
+        "details": "UP"
+      },
+      {
+        "nom": "fleche_gauche",
+        "ok": true,
+        "details": "LEFT"
+      },
+      {
+        "nom": "fleche_bas",
+        "ok": true,
+        "details": "DOWN"
+      },
+      {
+        "nom": "fleche_droite",
+        "ok": true,
+        "details": "RIGHT"
+      },
+      {
+        "nom": "demi_tour_interdit",
+        "ok": true,
+        "details": "RIGHT"
+      },
+      {
+        "nom": "pause_etat",
+        "ok": true,
+        "details": "PAUSED"
+      },
+      {
+        "nom": "pause_gele_le_serpent",
+        "ok": true,
+        "details": {
+          "serpent": [
+            [
+              11,
+              10
+            ],
+            [
+              10,
+              10
+            ]
+          ]
+        }
+      },
+      {
+        "nom": "reprise_effective",
+        "ok": true,
+        "details": {
+          "etat": "PLAYING",
+          "bouge": true
+        }
+      },
+      {
+        "nom": "plein_ecran_bascule_par_etat",
+        "ok": true,
+        "details": {
+          "apres_F": {
+            "plein_ecran": true,
+            "ecran": "JEU"
+          },
+          "apres_retour_F": {
+            "plein_ecran": false,
+            "ecran": "JEU"
+          },
+          "C03": "vérifié par l'état, pas par la capture (limite Xvfb sans gestionnaire de fenêtres : fenêtre plein écran hors de l'écran, XGetImage = BadMatch)"
+        }
+      }
+    ],
+    "ok": true
+  },
+  "D": {
+    "sous_tests": [
+      {
+        "nom": "collision_bord_reelle",
+        "ok": true,
+        "details": "DEAD"
+      },
+      {
+        "nom": "ecran_defaite",
+        "ok": true,
+        "details": "DEFAITE"
+      },
+      {
+        "nom": "ecran_defaite_rendu",
+        "ok": true,
+        "details": 693
+      },
+      {
+        "nom": "reinitialisation_complete",
+        "ok": true,
+        "details": {
+          "ecran": "JEU",
+          "fps": 62.4,
+          "meilleur_score": 0,
+          "index_difficulte": 0,
+          "difficulte": "FACILE",
+          "plein_ecran": false,
+          "etat": "PLAYING",
+          "score": 0,
+          "nourmanges": 0,
+          "tete": [
+            10,
+            10
+          ],
+          "serpent": [
+            [
+              10,
+              10
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              8,
+              10
+            ]
+          ],
+          "nourriture": [
+            16,
+            5
+          ],
+          "direction": "RIGHT",
+          "obstacles": [],
+          "multiplicateur_vitesse": 1.0
+        }
+      }
+    ],
+    "ok": true
+  }
+}
