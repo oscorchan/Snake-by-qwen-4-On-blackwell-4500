@@ -1,0 +1,16 @@
+# Environnement virtuel
+.venv/
+
+# Caches Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Sauvegardes locales et données personnelles
+*.log
+savegame.json
+highscore.json
+
+# Capture d'écran et artifacts d'exécution
+evidence/captures/
+audit/
